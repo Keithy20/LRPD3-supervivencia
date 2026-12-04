@@ -1,0 +1,81 @@
+LRPD 3 – Análisis de supervivencia
+
+1. Descripción del proyecto
+
+Este repositorio contiene el desarrollo del proyecto académico LRPD 3, enfocado en el análisis de supervivencia mediante métodos estadísticos.
+
+El análisis busca estudiar el tiempo transcurrido hasta la ocurrencia de un evento de interés, considerando tanto los casos en los que el evento ocurrió como aquellos que fueron censurados durante el periodo de seguimiento.
+
+2. Objetivos
+
+Objetivo general
+
+Realizar un análisis de supervivencia para estudiar el tiempo hasta la ocurrencia del evento de interés e identificar posibles factores asociados.
+
+Objetivos específicos
+
+- Describir las características de la población estudiada.
+- Estimar la supervivencia mediante el método de Kaplan-Meier.
+- Comparar las curvas de supervivencia mediante la prueba de Log-rank.
+- Evaluar los factores asociados al tiempo hasta el evento mediante el modelo de riesgos proporcionales de Cox.
+- Comprobar el supuesto de riesgos proporcionales del modelo de Cox.
+
+3. Metodología estadística
+
+Para el desarrollo del análisis se utilizaron los siguientes procedimientos:
+
+1. Análisis descriptivo de las variables estudiadas.
+2. Estimación de curvas de supervivencia mediante Kaplan-Meier.
+3. Comparación de grupos mediante la prueba de Log-rank.
+4. Ajuste de modelos de regresión de Cox.
+5. Evaluación del supuesto de riesgos proporcionales mediante residuos de Schoenfeld.
+
+4. Resultados generales
+
+El análisis incluyó un total de 160 pacientes:
+
+- 93 pacientes presentaron el evento de interés (58.1 %).
+- 67 pacientes fueron censurados (41.9 %).
+- La mediana global de supervivencia fue aproximadamente 21.01 días.
+- La supervivencia estimada a los 30 días fue de 41.9 %.
+
+El modelo final de Cox incluyó las variables edad, procalcitonina (PCT) y lactato como factores asociados al tiempo hasta el evento.
+
+5. Herramientas utilizadas
+
+- R
+- RStudio
+- GitHub
+- Lenguaje de programación R
+- Análisis de supervivencia
+- Método de Kaplan-Meier
+- Prueba de Log-rank
+- Modelo de regresión de Cox
+
+6. Estructura del proyecto
+
+Los archivos del proyecto se organizarán de la siguiente manera:
+
+- "README.md": descripción general del proyecto.
+- "analisis_supervivencia.Rmd": código reproducible del análisis estadístico.
+- "datos/": archivos de datos autorizados para compartir.
+- "resultados/": tablas, gráficos y resultados del análisis.
+
+7. Integrantes del grupo
+
+- Obregón Erribari Keithy Yanira
+- Huari Chulluncuy Keyla Avegait
+- Chavez Zavaleta Carlos Dario
+- Gonzales Vilca Leonel Snayder
+
+8. Conclusión general
+
+El análisis de supervivencia permitió describir el comportamiento del tiempo hasta el evento de interés e identificar variables asociadas mediante el modelo de riesgos proporcionales de Cox.
+
+Los métodos de Kaplan-Meier, Log-rank y Cox facilitaron la evaluación estadística de la supervivencia y la interpretación de los resultados obtenidos.
+
+9. Consideraciones
+
+Este repositorio tiene fines académicos y educativos.
+
+Los datos utilizados deberán compartirse únicamente si existe autorización para ello y se garantiza la confidencialidad de la información de los pacientes.
