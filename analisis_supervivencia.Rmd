@@ -1,0 +1,269 @@
+
+---
+title: "LRPD 3: Análisis de supervivencia y regresión"
+author: 
+  - "Obregón Erribari Keithy Yanira"
+  - "Huari Chulluncuy Keyla Avegait"
+  - "Chavez Zavaleta Carlos Dario"
+  - "Gonzales Vilca Leonel Snayder"
+date: "2026"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    theme: readable
+---
+
+# 1. Introducción
+
+El análisis de supervivencia es un conjunto de métodos estadísticos utilizados para estudiar el tiempo transcurrido hasta la ocurrencia de un evento de interés.
+
+En este proyecto se desarrollará un análisis de supervivencia utilizando los métodos de Kaplan-Meier, la prueba de Log-rank y la regresión de riesgos proporcionales de Cox. Asimismo, se realizará un análisis mediante regresión logística univariada y multivariada.
+
+# 2. Objetivos
+
+## 2.1 Objetivo general
+
+Realizar un análisis de supervivencia para estudiar el tiempo hasta la ocurrencia del evento de interés e identificar posibles factores asociados.
+
+## 2.2 Objetivos específicos
+
+- Describir las características de la población estudiada.
+- Estimar las funciones de supervivencia mediante Kaplan-Meier.
+- Comparar las curvas de supervivencia mediante la prueba de Log-rank.
+- Identificar factores asociados mediante regresión de Cox.
+- Evaluar el supuesto de riesgos proporcionales.
+- Realizar modelos de regresión logística.
+
+# 3. Materiales y métodos
+
+## 3.1 Diseño del análisis
+
+Se realizará un análisis estadístico de supervivencia utilizando una base de datos de 160 pacientes ficticios.
+
+El seguimiento tendrá una duración máxima prevista de 30 días.
+
+## 3.2 Variables principales
+
+- Tiempo de seguimiento: tiempo en días hasta el evento o la censura.
+- Evento: variable indicadora del evento de interés.
+- Edad: edad de los pacientes en años.
+- Procalcitonina (PCT): concentración de procalcitonina.
+- Lactato: concentración de lactato.
+- Leucocitos: recuento de leucocitos.
+- Albúmina: concentración de albúmina.
+- MDR: variable indicadora de resistencia antimicrobiana.
+
+## 3.3 Métodos estadísticos
+
+Se utilizarán los siguientes métodos:
+
+1. Estadística descriptiva.
+2. Método de Kaplan-Meier.
+3. Prueba de Log-rank.
+4. Modelo de regresión de Cox.
+5. Evaluación de riesgos proporcionales mediante residuos de Schoenfeld.
+6. Regresión logística univariada y multivariada.
+
+# 4. Preparación de los datos
+
+```{r configuracion, message=FALSE, warning=FALSE}
+library(survival)
+library(survminer)
+library(ggplot2)
+
+archivo <- "Base_datos_examen_supervivencia_laboratorio.csv"
+
+if (!file.exists(archivo)) {
+  stop("No se encuentra el archivo CSV. Incorpore la base de datos para continuar.")
+}
+
+datos <- read.csv(archivo, fileEncoding = "UTF-8-BOM")
+
+dim(datos)
+str(datos)
+summary(datos)
+colSums(is.na(datos))
+```
+
+# 5. Análisis descriptivo
+
+Se describirá el tamaño de la muestra, la frecuencia de eventos y los casos censurados.
+
+```{r descriptivo}
+n <- nrow(datos)
+
+eventos <- sum(datos$evento == 1)
+censurados <- sum(datos$evento == 0)
+
+tabla_eventos <- data.frame(
+  Categoria = c("Total de pacientes", "Eventos", "Censurados"),
+  Frecuencia = c(n, eventos, censurados),
+  Porcentaje = round(
+    c(100, 100 * eventos / n, 100 * censurados / n),
+    1
+  )
+)
+
+knitr::kable(tabla_eventos)
+```
+
+# 6. Análisis de supervivencia mediante Kaplan-Meier
+
+El método de Kaplan-Meier permite estimar la probabilidad de permanecer libre del evento a lo largo del tiempo.
+
+```{r kaplan-meier}
+surv_obj <- Surv(
+  time = datos$tiempo_dias,
+  event = datos$evento
+)
+
+km_global <- survfit(surv_obj ~ 1, data = datos)
+
+ggsurvplot(
+  km_global,
+  data = datos,
+  conf.int = TRUE,
+  risk.table = TRUE,
+  xlim = c(0, 30),
+  break.time.by = 5,
+  xlab = "Días de seguimiento",
+  ylab = "Probabilidad libre de evento",
+  title = "Curva global de Kaplan-Meier"
+)
+```
+
+## 6.1 Comparación por grupo de procalcitonina
+
+Se establecerán dos grupos de acuerdo con la concentración de PCT:
+
+- PCT menor de 4 ng/mL.
+- PCT mayor o igual a 4 ng/mL.
+
+```{r pct-grupos}
+datos$pct_grupo <- factor(
+  ifelse(datos$pct_ng_ml >= 4, "PCT >= 4", "PCT < 4"),
+  levels = c("PCT < 4", "PCT >= 4")
+)
+
+km_grupo <- survfit(
+  surv_obj ~ pct_grupo,
+  data = datos
+)
+
+ggsurvplot(
+  km_grupo,
+  data = datos,
+  conf.int = TRUE,
+  risk.table = TRUE,
+  pval = TRUE,
+  xlim = c(0, 30),
+  break.time.by = 5,
+  xlab = "Días de seguimiento",
+  ylab = "Probabilidad libre de evento",
+  title = "Supervivencia según grupo de PCT"
+)
+```
+
+# 7. Prueba de Log-rank
+
+La prueba de Log-rank permite comparar las funciones de supervivencia entre los grupos de PCT.
+
+Hipótesis:
+
+- H0: las funciones de supervivencia son iguales.
+- H1: las funciones de supervivencia son diferentes.
+
+```{r log-rank}
+lr <- survdiff(
+  surv_obj ~ pct_grupo,
+  data = datos
+)
+
+chi2 <- lr$chisq
+gl <- length(lr$n) - 1
+
+p_valor <- pchisq(
+  chi2,
+  df = gl,
+  lower.tail = FALSE
+)
+
+cat("Chi cuadrado:", chi2, "\n")
+cat("Grados de libertad:", gl, "\n")
+cat("Valor p:", p_valor, "\n")
+```
+
+# 8. Regresión de Cox multivariada
+
+El modelo de Cox permite evaluar la asociación entre distintas variables explicativas y el tiempo hasta la ocurrencia del evento.
+
+```{r modelo-cox}
+datos$edad10 <- datos$edad_anos / 10
+datos$log2pct <- log2(datos$pct_ng_ml)
+datos$leu5 <- datos$leucocitos_10e9_l / 5
+
+datos$mdr_f <- factor(
+  datos$mdr,
+  levels = c(0, 1),
+  labels = c("No", "Si")
+)
+
+cox_mv <- coxph(
+  surv_obj ~ edad10 + log2pct + lactato_mmol_l +
+    leu5 + albumina_g_dl + mdr_f,
+  data = datos,
+  ties = "efron"
+)
+
+summary(cox_mv)
+```
+
+# 9. Evaluación del supuesto de riesgos proporcionales
+
+Se utilizarán los residuos de Schoenfeld para evaluar el supuesto de riesgos proporcionales del modelo de Cox.
+
+```{r schoenfeld}
+zph <- cox.zph(cox_mv)
+
+print(zph)
+plot(zph)
+```
+
+# 10. Regresión logística
+
+La regresión logística permitirá estudiar la asociación entre las variables explicativas y la ocurrencia del evento durante el periodo de seguimiento.
+
+## 10.1 Modelo multivariado
+
+```{r logistica}
+log_mv <- glm(
+  evento ~ edad10 + log2pct + lactato_mmol_l +
+    leu5 + albumina_g_dl + mdr_f,
+  data = datos,
+  family = binomial
+)
+
+summary(log_mv)
+```
+
+# 11. Resultados y discusión
+
+Los resultados numéricos, las tablas y los gráficos se incorporarán después de ejecutar el análisis con la base de datos original.
+
+La interpretación deberá considerar los valores de los intervalos de confianza, los valores p y la relevancia estadística y clínica de las asociaciones observadas.
+
+# 12. Conclusiones
+
+El análisis de supervivencia permite evaluar el tiempo hasta la ocurrencia de un evento de interés, considerando los casos censurados.
+
+Los métodos de Kaplan-Meier, Log-rank y regresión de Cox permiten describir y comparar la supervivencia e identificar factores asociados.
+
+La regresión logística complementa el análisis al evaluar la asociación con la ocurrencia del evento durante el periodo estudiado.
+
+Las conclusiones definitivas se establecerán después de ejecutar y verificar los resultados con la base de datos.
+
+# 13. Referencias
+
+Las referencias bibliográficas se completarán de acuerdo con las fuentes utilizadas en el informe académico original.
