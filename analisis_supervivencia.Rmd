@@ -14,254 +14,153 @@ output:
     number_sections: true
     theme: readable
 ---
+1. Introducción
 
-# 1. Introducción
+En la investigación cuantitativa, el análisis estadístico permite estudiar el comportamiento de diferentes variables y comprender las relaciones existentes entre ellas. El uso de herramientas informáticas facilita el procesamiento, la organización y la interpretación de los datos, contribuyendo al desarrollo de investigaciones más ordenadas y reproducibles.
 
-El análisis de supervivencia es un conjunto de métodos estadísticos utilizados para estudiar el tiempo transcurrido hasta la ocurrencia de un evento de interés.
+El presente informe tiene como finalidad analizar la relación entre las horas semanales dedicadas a la práctica con R y el puntaje obtenido en una evaluación de estadística. Para ello, se utiliza una base de datos simulada de 11 registros estudiantiles, considerando las variables horas de práctica y puntaje de evaluación.
 
-En este proyecto se desarrollará un análisis de supervivencia utilizando los métodos de Kaplan-Meier, la prueba de Log-rank y la regresión de riesgos proporcionales de Cox. Asimismo, se realizará un análisis mediante regresión logística univariada y multivariada.
+El análisis comprende la revisión y depuración de los datos, la identificación de valores faltantes, el cálculo de estadísticos descriptivos y la aplicación del coeficiente de correlación lineal de Pearson, utilizando un nivel de significancia de 0.05.
 
-# 2. Objetivos
+Asimismo, se considera la importancia de herramientas como RStudio, Git y GitHub para organizar los archivos, documentar los procedimientos y facilitar la trazabilidad del trabajo académico.
 
-## 2.1 Objetivo general
+Finalmente, se presentan los resultados obtenidos y su interpretación estadística, considerando las limitaciones de los datos utilizados.
 
-Realizar un análisis de supervivencia para estudiar el tiempo hasta la ocurrencia del evento de interés e identificar posibles factores asociados.
+2. Objetivos
 
-## 2.2 Objetivos específicos
+2.1. Objetivo general
 
-- Describir las características de la población estudiada.
-- Estimar las funciones de supervivencia mediante Kaplan-Meier.
-- Comparar las curvas de supervivencia mediante la prueba de Log-rank.
-- Identificar factores asociados mediante regresión de Cox.
-- Evaluar el supuesto de riesgos proporcionales.
-- Realizar modelos de regresión logística.
+Analizar la relación entre las horas semanales dedicadas a la práctica con R y el puntaje obtenido en una evaluación de estadística, mediante el coeficiente de correlación de Pearson y herramientas de sistematización estadística.
 
-# 3. Materiales y métodos
+2.2. Objetivos específicos
 
-## 3.1 Diseño del análisis
+- Organizar y validar los datos correspondientes a las horas de práctica y los puntajes de evaluación.
+- Identificar los registros que presentan valores faltantes.
+- Calcular los principales estadísticos descriptivos de las variables estudiadas.
+- Aplicar el coeficiente de correlación de Pearson para evaluar la relación lineal entre las variables.
+- Interpretar los resultados considerando un nivel de significancia de 0.05.
+- Reconocer la importancia de Git y GitHub en la organización y documentación de proyectos académicos.
 
-Se realizará un análisis estadístico de supervivencia utilizando una base de datos de 160 pacientes ficticios.
+3. Marco teórico
 
-El seguimiento tendrá una duración máxima prevista de 30 días.
+3.1. Ciencia reproducible y sistematización mediante R
 
-## 3.2 Variables principales
+La ciencia reproducible consiste en documentar y organizar los procedimientos utilizados durante una investigación, permitiendo que otras personas puedan revisar y repetir el análisis. R es un lenguaje de programación utilizado para el análisis estadístico, mientras que RStudio proporciona un entorno de trabajo que facilita la ejecución de instrucciones, la visualización de resultados y la organización de proyectos.
 
-- Tiempo de seguimiento: tiempo en días hasta el evento o la censura.
-- Evento: variable indicadora del evento de interés.
-- Edad: edad de los pacientes en años.
-- Procalcitonina (PCT): concentración de procalcitonina.
-- Lactato: concentración de lactato.
-- Leucocitos: recuento de leucocitos.
-- Albúmina: concentración de albúmina.
-- MDR: variable indicadora de resistencia antimicrobiana.
+3.2. Control de versiones con Git y GitHub
 
-## 3.3 Métodos estadísticos
+Git es un sistema de control de versiones que permite registrar los cambios realizados en los archivos de un proyecto. GitHub es una plataforma que permite alojar repositorios y facilitar el trabajo colaborativo.
 
-Se utilizarán los siguientes métodos:
+Mediante estas herramientas se pueden conservar versiones del proyecto, registrar modificaciones y compartir archivos de manera organizada.
 
-1. Estadística descriptiva.
-2. Método de Kaplan-Meier.
-3. Prueba de Log-rank.
-4. Modelo de regresión de Cox.
-5. Evaluación de riesgos proporcionales mediante residuos de Schoenfeld.
-6. Regresión logística univariada y multivariada.
+3.3. Depuración de datos y valores faltantes
 
-# 4. Preparación de los datos
+La depuración de datos es un procedimiento necesario antes de realizar un análisis estadístico. Consiste en revisar los registros, identificar inconsistencias y reconocer valores faltantes.
 
-```{r configuracion, message=FALSE, warning=FALSE}
-library(survival)
-library(survminer)
-library(ggplot2)
+En R, los valores ausentes se representan mediante la expresión NA. Su identificación permite establecer qué observaciones cuentan con información completa para el análisis y justificar la exclusión de registros incompletos cuando corresponda.
 
-archivo <- "Base_datos_examen_supervivencia_laboratorio.csv"
+3.4. Coeficiente de correlación de Pearson
 
-if (!file.exists(archivo)) {
-  stop("No se encuentra el archivo CSV. Incorpore la base de datos para continuar.")
-}
+El coeficiente de correlación de Pearson permite medir la dirección y la intensidad de la relación lineal entre dos variables cuantitativas. Su valor oscila entre -1 y +1.
 
-datos <- read.csv(archivo, fileEncoding = "UTF-8-BOM")
+- Un valor próximo a +1 representa una correlación positiva fuerte.
+- Un valor próximo a -1 representa una correlación negativa fuerte.
+- Un valor próximo a 0 representa una relación lineal débil o inexistente.
 
-dim(datos)
-str(datos)
-summary(datos)
-colSums(is.na(datos))
-```
+La significancia estadística se evalúa mediante una prueba de hipótesis. Para este trabajo se considera un nivel de significancia de 0.05.
 
-# 5. Análisis descriptivo
+4. Procedimiento metodológico
 
-Se describirá el tamaño de la muestra, la frecuencia de eventos y los casos censurados.
+4.1. Configuración del proyecto y control de versiones
 
-```{r descriptivo}
-n <- nrow(datos)
+Se consideró la organización de los archivos del proyecto mediante GitHub, con el propósito de mantener la documentación y los recursos del análisis en un repositorio.
 
-eventos <- sum(datos$evento == 1)
-censurados <- sum(datos$evento == 0)
+4.2. Sistematización de los datos
 
-tabla_eventos <- data.frame(
-  Categoria = c("Total de pacientes", "Eventos", "Censurados"),
-  Frecuencia = c(n, eventos, censurados),
-  Porcentaje = round(
-    c(100, 100 * eventos / n, 100 * censurados / n),
-    1
-  )
-)
+Se utilizó una base de datos simulada de 11 registros estudiantiles, identificados desde E01 hasta E11. Las variables consideradas fueron las horas semanales de práctica con R y el puntaje obtenido en una evaluación de estadística.
 
-knitr::kable(tabla_eventos)
-```
+4.3. Depuración y validación de los registros
 
-# 6. Análisis de supervivencia mediante Kaplan-Meier
+Se realizó una revisión de los registros para identificar datos incompletos y verificar los rangos establecidos. Se identificó que el registro E11 presentaba un valor faltante en el puntaje de evaluación (NA).
 
-El método de Kaplan-Meier permite estimar la probabilidad de permanecer libre del evento a lo largo del tiempo.
+Por esta razón, se consideraron 10 pares completos para el análisis de correlación, correspondientes a los registros E01 hasta E10.
 
-```{r kaplan-meier}
-surv_obj <- Surv(
-  time = datos$tiempo_dias,
-  event = datos$evento
-)
-
-km_global <- survfit(surv_obj ~ 1, data = datos)
-
-ggsurvplot(
-  km_global,
-  data = datos,
-  conf.int = TRUE,
-  risk.table = TRUE,
-  xlim = c(0, 30),
-  break.time.by = 5,
-  xlab = "Días de seguimiento",
-  ylab = "Probabilidad libre de evento",
-  title = "Curva global de Kaplan-Meier"
-)
-```
-
-## 6.1 Comparación por grupo de procalcitonina
-
-Se establecerán dos grupos de acuerdo con la concentración de PCT:
-
-- PCT menor de 4 ng/mL.
-- PCT mayor o igual a 4 ng/mL.
-
-```{r pct-grupos}
-datos$pct_grupo <- factor(
-  ifelse(datos$pct_ng_ml >= 4, "PCT >= 4", "PCT < 4"),
-  levels = c("PCT < 4", "PCT >= 4")
-)
-
-km_grupo <- survfit(
-  surv_obj ~ pct_grupo,
-  data = datos
-)
-
-ggsurvplot(
-  km_grupo,
-  data = datos,
-  conf.int = TRUE,
-  risk.table = TRUE,
-  pval = TRUE,
-  xlim = c(0, 30),
-  break.time.by = 5,
-  xlab = "Días de seguimiento",
-  ylab = "Probabilidad libre de evento",
-  title = "Supervivencia según grupo de PCT"
-)
-```
+4.4. Análisis descriptivo e inferencial
 
-# 7. Prueba de Log-rank
+Se calcularon las medidas descriptivas de las variables y se aplicó el coeficiente de correlación lineal de Pearson para evaluar la relación entre las horas de práctica y los puntajes de evaluación.
 
-La prueba de Log-rank permite comparar las funciones de supervivencia entre los grupos de PCT.
+Se utilizó un nivel de significancia de α = 0.05 y un intervalo de confianza del 95 %.
 
-Hipótesis:
+4.5. Documentación y organización
 
-- H0: las funciones de supervivencia son iguales.
-- H1: las funciones de supervivencia son diferentes.
+Se consideró el uso de Git y GitHub para organizar los archivos y registrar los cambios del proyecto, favoreciendo su documentación y trazabilidad.
 
-```{r log-rank}
-lr <- survdiff(
-  surv_obj ~ pct_grupo,
-  data = datos
-)
+5. Resultados y discusión
 
-chi2 <- lr$chisq
-gl <- length(lr$n) - 1
+5.1. Auditoría de registros y depuración de la muestra
 
-p_valor <- pchisq(
-  chi2,
-  df = gl,
-  lower.tail = FALSE
-)
+La revisión inicial permitió identificar 11 registros estudiantiles únicos, desde E01 hasta E11. Durante la validación se detectó un registro incompleto, correspondiente a E11, que presentaba un valor faltante en el puntaje de evaluación.
 
-cat("Chi cuadrado:", chi2, "\n")
-cat("Grados de libertad:", gl, "\n")
-cat("Valor p:", p_valor, "\n")
-```
+Por tanto, se trabajó con 10 pares completos para el análisis estadístico.
 
-# 8. Regresión de Cox multivariada
+5.2. Estadísticos descriptivos e inferenciales
 
-El modelo de Cox permite evaluar la asociación entre distintas variables explicativas y el tiempo hasta la ocurrencia del evento.
+Los resultados obtenidos fueron los siguientes:
 
-```{r modelo-cox}
-datos$edad10 <- datos$edad_anos / 10
-datos$log2pct <- log2(datos$pct_ng_ml)
-datos$leu5 <- datos$leucocitos_10e9_l / 5
+Parámetro o estadístico| Valor obtenido
+Registros recibidos| 11
+Registros analizados| 10
+Registros incompletos| 1
+Media de horas semanales| 5.50 horas
+Desviación estándar de horas| 3.03 horas
+Media del puntaje| 15.30 puntos
+Desviación estándar del puntaje| 2.75 puntos
+Correlación de Pearson (r)| 0.9406
+Coeficiente de determinación (r²)| 88.47 %
+Estadístico t| 7.8333
+Grados de libertad| 8
+Valor p bilateral| 5.08 × 10⁻⁵
+Intervalo de confianza del 95 %| [0.7625, 0.9862]
 
-datos$mdr_f <- factor(
-  datos$mdr,
-  levels = c(0, 1),
-  labels = c("No", "Si")
-)
+Los resultados muestran una correlación lineal positiva muy fuerte entre las horas semanales de práctica con R y el puntaje obtenido en la evaluación de estadística.
 
-cox_mv <- coxph(
-  surv_obj ~ edad10 + log2pct + lactato_mmol_l +
-    leu5 + albumina_g_dl + mdr_f,
-  data = datos,
-  ties = "efron"
-)
+El coeficiente de determinación indica que el 88.47 % de la variabilidad observada en los puntajes está asociada linealmente con las horas de práctica dentro de esta muestra.
 
-summary(cox_mv)
-```
+5.3. Discusión estadística y alcance del diseño
 
-# 9. Evaluación del supuesto de riesgos proporcionales
+El coeficiente de correlación obtenido (r = 0.9406) evidencia una asociación lineal positiva muy fuerte entre las horas de práctica con R y los puntajes de evaluación.
 
-Se utilizarán los residuos de Schoenfeld para evaluar el supuesto de riesgos proporcionales del modelo de Cox.
+Asimismo, el valor p = 5.08 × 10⁻⁵ es inferior al nivel de significancia establecido (0.05). Por ello, se rechaza la hipótesis nula de ausencia de correlación lineal y se encuentra evidencia estadística de una asociación entre las variables estudiadas.
 
-```{r schoenfeld}
-zph <- cox.zph(cox_mv)
+El intervalo de confianza del 95 % [0.7625, 0.9862] también muestra valores positivos, lo que respalda la dirección positiva de la correlación.
 
-print(zph)
-plot(zph)
-```
+Sin embargo, los resultados deben interpretarse considerando algunas limitaciones. En primer lugar, el tamaño de muestra es reducido, debido a que se analizaron solamente 10 observaciones completas. En segundo lugar, los datos son simulados y no representan necesariamente el comportamiento de una población real de estudiantes.
 
-# 10. Regresión logística
+Además, la correlación no demuestra causalidad. Por lo tanto, no se puede afirmar que practicar más horas con R sea la única causa de obtener mejores calificaciones, ya que podrían intervenir otros factores, como los conocimientos previos, los hábitos de estudio y la motivación académica.
 
-La regresión logística permitirá estudiar la asociación entre las variables explicativas y la ocurrencia del evento durante el periodo de seguimiento.
+5.4. Reproducibilidad y organización del proyecto
 
-## 10.1 Modelo multivariado
+La organización de los archivos y la documentación de los procedimientos permiten mantener un registro del trabajo realizado. El uso de Git y GitHub facilita el control de versiones, la conservación de los archivos y la revisión de las modificaciones efectuadas durante el desarrollo del proyecto.
 
-```{r logistica}
-log_mv <- glm(
-  evento ~ edad10 + log2pct + lactato_mmol_l +
-    leu5 + albumina_g_dl + mdr_f,
-  data = datos,
-  family = binomial
-)
+Estas herramientas contribuyen a mejorar la transparencia y la organización de los trabajos académicos.
 
-summary(log_mv)
-```
+6. Conclusiones
 
-# 11. Resultados y discusión
+1. Se identificó una correlación lineal positiva muy fuerte entre las horas semanales de práctica con R y el puntaje obtenido en la evaluación de estadística, con un coeficiente de Pearson de 0.9406.
 
-Los resultados numéricos, las tablas y los gráficos se incorporarán después de ejecutar el análisis con la base de datos original.
+2. El resultado fue estadísticamente significativo, debido a que el valor p (5.08 × 10⁻⁵) fue menor que el nivel de significancia establecido (0.05).
 
-La interpretación deberá considerar los valores de los intervalos de confianza, los valores p y la relevancia estadística y clínica de las asociaciones observadas.
+3. La depuración permitió identificar 11 registros iniciales y excluir justificadamente un registro incompleto, trabajando finalmente con 10 pares de datos válidos.
 
-# 12. Conclusiones
+4. El coeficiente de determinación de 88.47 % refleja una elevada asociación lineal entre las variables dentro de la muestra analizada.
 
-El análisis de supervivencia permite evaluar el tiempo hasta la ocurrencia de un evento de interés, considerando los casos censurados.
+5. Se reconoce la importancia de herramientas como R, RStudio, Git y GitHub para organizar, documentar y facilitar la reproducibilidad de los análisis estadísticos.
 
-Los métodos de Kaplan-Meier, Log-rank y regresión de Cox permiten describir y comparar la supervivencia e identificar factores asociados.
+6. Los resultados deben interpretarse con cautela debido al tamaño reducido de la muestra y al carácter simulado de los datos. La correlación observada no implica una relación causal.
 
-La regresión logística complementa el análisis al evaluar la asociación con la ocurrencia del evento durante el periodo estudiado.
+7. Referencias
 
-
-
-
+- Consigna y material de trabajo de la Práctica Calificada 4: Sistematización estadística, análisis de correlación y control de versiones.
+- Documentación oficial de R: https://www.r-project.org/
+- Documentación oficial de Git: https://git-scm.com/doc
+- Documentación oficial de GitHub: https://docs.github.com/
