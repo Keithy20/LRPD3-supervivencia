@@ -262,8 +262,6 @@ Los métodos de Kaplan-Meier, Log-rank y regresión de Cox permiten describir y 
 
 La regresión logística complementa el análisis al evaluar la asociación con la ocurrencia del evento durante el periodo estudiado.
 
-Las conclusiones definitivas se establecerán después de ejecutar y verificar los resultados con la base de datos.
 
-# 13. Referencias
 
-Las referencias bibliográficas se completarán de acuerdo con las fuentes utilizadas en el informe académico original.
+
